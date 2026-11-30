@@ -25,11 +25,26 @@ jobs:
       - run: bun test
       - name: Corpus regression check
         run: bun scripts/eval.ts --check
+      # dist/ is committed from a Windows build, so the byte-exact check runs there.
       - name: dist/ is up to date
-        if: runner.os == 'Linux'
+        if: runner.os == 'Windows'
+        shell: bash
         run: |
           bun run build
           git diff --exit-code -- dist/
+      # Elsewhere, report (as a warning annotation) whether the bundler output differs by platform.
+      - name: dist/ rebuild on this platform (informational)
+        if: runner.os != 'Windows'
+        shell: bash
+        run: |
+          bun run build
+          if ! git diff --quiet -- dist/; then
+            summary=$(git diff --stat -- dist/ | tail -1)
+            first=$(git diff -U0 -- dist/prompt-fence.mjs | grep -E '^[-+][^-+]' | head -6 | tr '\n' ' ' | cut -c1-600)
+            echo "::warning title=dist differs on ${{ runner.os }}::${summary} ${first}"
+          fi
+          node dist/prompt-fence.mjs demo --no-color > /dev/null
+          git checkout -- dist/
       - name: Node bundle works
         run: |
           node dist/prompt-fence.mjs --version
