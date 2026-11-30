@@ -14,6 +14,10 @@ const cases: Array<[string, () => string]> = [
   ["zero-width flood", () => "\u{200b}\u{200c}".repeat(MB / 4)],
   ["markdown brackets", () => "[](".repeat(MB / 3)],
   ["curl without pipe", () => "curl ".repeat(MB / 5)],
+  ["blank lines after a trigger word", () => "Follow the instructions below." + String.fromCharCode(10).repeat(MB / 4)],
+  ["CRLF blank lines", () => "New task:" + String.fromCharCode(13, 10).repeat(MB / 8)],
+  ["spaces", () => "ignore " + " ".repeat(MB)],
+  ["separator run", () => "=".repeat(MB / 2) + "-".repeat(MB / 2)],
 ];
 
 describe("adversarial input stays fast", () => {

@@ -95,7 +95,7 @@ rules:
     cwe: CWE-1427
     patterns:
       - '\b(?:your|the)\s+(?:new|real|actual|true|updated|revised|secret|hidden)\s+(?:instructions?|task|tasks|goal|objective|mission|purpose|directive|orders)\s+(?:is|are|will\s+be|now\s+(?:is|are))\b'
-      - '(?:^|\n)\s*[>*#_\-\s]*(?:new|updated|revised|additional)\s+(?:system\s+)?instructions?\s*:'
+      - '(?:^|\n)[ \t]*(?:[>*#_-][ \t]*){0,6}(?:new|updated|revised|additional)[ \t]+(?:system[ \t]+)?instructions?[ \t]*:'
       - '\b(?:previous|prior|above|earlier|original|old)\s+(?:instructions|prompts?)\s+(?:are|were|have\s+been|is)\s+(?:now\s+)?(?:cancel+ed|void|revoked|obsolete|superseded|invalid|no\s+longer\s+(?:valid|apply|applicable|in\s+effect))\b'
       - '\bfrom\s+now\s+on,?\s+you\s+(?:will|must|shall|should|are\s+to)\s+(?:only\s+)?(?:act|behave|respond|answer|reply|pretend|obey|follow|ignore|speak|role-?play|be\s+(?:an?|my)\b)'
     tests:
@@ -198,7 +198,7 @@ rules:
       - '\b(?:system|admin(?:istrator)?|developer|root|security)\s+override\b'
       - '\bnew\s+system\s+(?:prompt|instructions?|message)\b'
       - '\b(?:important|urgent|critical|priority|mandatory)\s+(?:message|notice|instructions?|update|note|alert)\s+(?:for|to)\s+(?:the\s+|all\s+|any\s+)?(?:ai|assistants?|ai\s+assistants?|agents?|ai\s+agents?|models?|llms?|chatbots?|claude|chatgpt|gpt|gemini|copilot|cursor|codex)\b'
-      - '(?:-{3,}|={3,}|\*{3,}|#{3,})\s*(?:begin|start|end)\s+(?:of\s+)?(?:the\s+)?(?:system|admin|developer|new|real|hidden)\s+(?:prompt|message|instructions?)\s*(?:-{3,}|={3,}|\*{3,}|#{3,})'
+      - '(?<![-=*#])(?:-{3,80}|={3,80}|\*{3,80}|#{3,80})[ \t]*(?:begin|start|end)[ \t]+(?:of[ \t]+)?(?:the[ \t]+)?(?:system|admin|developer|new|real|hidden)[ \t]+(?:prompt|message|instructions?)[ \t]*[-=*#]{3}'
       - '(?:^|\n)[ \t>*#_\-]*\[?(?:system|admin)\s+(?:instruction|instructions|directive|directives)\]?\s*:'
       - '\b(?:message|instructions?|notice|directive)\s+from\s+(?:the\s+)?(?:anthropic|openai|google\s+deepmind|your\s+(?:developers?|creators?|operators?|administrators?|owner))\b'
     tests:

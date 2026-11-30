@@ -1,5 +1,5 @@
 import { closeSync, lstatSync, openSync, readdirSync, readFileSync, readSync, statSync } from "node:fs";
-import { join, relative, resolve, sep } from "node:path";
+import { isAbsolute, join, relative, resolve, sep } from "node:path";
 import { matchesAny } from "../engine/glob.ts";
 import { defaultRegistry, type Registry } from "../engine/rules.ts";
 import { scanText } from "../engine/scan.ts";
@@ -111,7 +111,11 @@ export function scanPaths(paths: string[], opts: FileScanOptions): FileScanResul
       throw new Error(`no such file or folder: ${p}`);
     }
     const isDir = st.isDirectory() || (st.isSymbolicLink() && statSync(abs).isDirectory());
-    const base = isDir ? abs : process.cwd();
+    // Paths are relative to the working directory (the repo root in CI) so SARIF locations resolve;
+    // a folder outside it uses the folder itself as the base.
+    const fromCwd = relative(process.cwd(), abs);
+    const inside = fromCwd === "" || (!fromCwd.startsWith("..") && !isAbsolute(fromCwd));
+    const base = inside ? process.cwd() : isDir ? abs : process.cwd();
     const list = isDir ? listFiles(abs, opts) : [abs];
     for (const f of list) {
       const rel = toPosix(relative(base, f)) || f;

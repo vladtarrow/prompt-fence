@@ -117,6 +117,14 @@ describe("hook command", () => {
     expect(JSON.parse(r.out).hookSpecificOutput.additionalContext).toContain("override-instructions");
   });
 
+  test("bad hook options fail open (exit 0, nothing on stdout)", () => {
+    for (const args of [["hook", "claude", "--mode", "bogus"], ["hook", "claude", "--no-such-flag"], ["hook", "nobody"]]) {
+      const r = run(args, "{}");
+      expect(r.code, args.join(" ")).toBe(0);
+      expect(r.out).toBe("");
+    }
+  });
+
   test("invalid JSON fails open", () => {
     const r = run(["hook", "gemini"], "{not json");
     expect(r.code).toBe(0);

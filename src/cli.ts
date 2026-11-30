@@ -126,6 +126,7 @@ async function readStdin(): Promise<string> {
   for await (const c of process.stdin) chunks.push(typeof c === "string" ? Buffer.from(c) : (c as Buffer));
   const buf = Buffer.concat(chunks);
   if (buf.length >= 2 && buf[0] === 0xff && buf[1] === 0xfe) return new TextDecoder("utf-16le").decode(buf.subarray(2));
+  if (buf.length >= 2 && buf[0] === 0xfe && buf[1] === 0xff) return new TextDecoder("utf-16be").decode(buf.subarray(2));
   const start = buf.length >= 3 && buf[0] === 0xef && buf[1] === 0xbb && buf[2] === 0xbf ? 3 : 0;
   return new TextDecoder("utf-8").decode(buf.subarray(start));
 }
@@ -191,18 +192,19 @@ async function cmdScan(p: Parsed): Promise<number> {
 }
 
 async function cmdHook(p: Parsed): Promise<number> {
-  const agent = p.positional[1];
-  if (agent !== "claude" && agent !== "gemini") throw new UsageError("usage: prompt-fence hook claude|gemini [--mode warn|block|redact]");
-  const mode = (one(p, "mode") ?? DEFAULT_HOOK_OPTIONS.mode) as HookMode;
-  if (!["warn", "block", "redact"].includes(mode)) throw new UsageError("--mode must be warn, block or redact");
-  const opts: HookOptions = {
-    mode,
-    warnAt: severityFlag(p, "warn-at", DEFAULT_HOOK_OPTIONS.warnAt),
-    blockAt: severityFlag(p, "block-at", DEFAULT_HOOK_OPTIONS.blockAt),
-    disabled: disabledFrom(p),
-  };
   let result: HookResult;
   try {
+    // Option errors also fail open: exit 2 from a PostToolUse hook would put stderr into the model's context.
+    const agent = p.positional[1];
+    if (agent !== "claude" && agent !== "gemini") throw new UsageError("usage: prompt-fence hook claude|gemini [--mode warn|block|redact]");
+    const mode = (one(p, "mode") ?? DEFAULT_HOOK_OPTIONS.mode) as HookMode;
+    if (!["warn", "block", "redact"].includes(mode)) throw new UsageError("--mode must be warn, block or redact");
+    const opts: HookOptions = {
+      mode,
+      warnAt: severityFlag(p, "warn-at", DEFAULT_HOOK_OPTIONS.warnAt),
+      blockAt: severityFlag(p, "block-at", DEFAULT_HOOK_OPTIONS.blockAt),
+      disabled: disabledFrom(p),
+    };
     const raw = await readStdin();
     const input = JSON.parse(raw);
     result = agent === "claude" ? claudeHook(input, opts) : geminiHook(input, opts);
@@ -269,6 +271,11 @@ export async function main(argv: string[]): Promise<number> {
     if (cmd === "demo") return cmdDemo(p);
     throw new UsageError(`unknown command "${cmd}"`);
   } catch (e) {
+    if (argv[0] === "hook") {
+      // Hooks always exit 0 (see cmdHook).
+      process.stderr.write(`prompt-fence: could not check this tool result (${(e as Error).message})\n`);
+      return 0;
+    }
     if (e instanceof UsageError || e instanceof RuleError) {
       process.stderr.write(`prompt-fence: ${e.message}\nRun "prompt-fence --help" for usage.\n`);
       return 2;

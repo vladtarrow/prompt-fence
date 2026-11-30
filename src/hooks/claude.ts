@@ -40,7 +40,7 @@ export function claudeHook(input: unknown, opts: HookOptions): HookResult {
   if (redact) {
     out.hookSpecificOutput = {
       hookEventName: "PostToolUse",
-      updatedToolOutput: redactValue(ev.tool_response, "runtime", opts.blockAt, inputPath(ev.tool_input)),
+      updatedToolOutput: redactValue(ev.tool_response, { context: "runtime", min: opts.blockAt, path: inputPath(ev.tool_input), disabled: opts.disabled }),
     };
   }
   return { exitCode: 0, stdout: JSON.stringify(out) };

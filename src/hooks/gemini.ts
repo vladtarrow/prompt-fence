@@ -30,7 +30,7 @@ export function geminiHook(input: unknown, opts: HookOptions): HookResult {
   const redact = opts.mode === "redact";
   let reason = blockText(a, opts, redact);
   if (redact) {
-    const cleaned = collectStrings(redactValue(forModel, "runtime", opts.blockAt, inputPath(ev.tool_input)))
+    const cleaned = collectStrings(redactValue(forModel, { context: "runtime", min: opts.blockAt, path: inputPath(ev.tool_input), disabled: opts.disabled }))
       .map((p) => p.text)
       .join("\n");
     reason = clamp(`${reason}\n\n--- redacted tool output ---\n${cleaned}`, 60_000);

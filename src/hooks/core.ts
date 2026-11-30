@@ -1,4 +1,4 @@
-import { SKIP_KEYS } from "../engine/sanitize.ts";
+import { isBodyField, SKIP_KEYS } from "../engine/sanitize.ts";
 import { maxSeverity, scanText } from "../engine/scan.ts";
 import { type Finding, type Severity, sevRank } from "../engine/types.ts";
 
@@ -39,7 +39,8 @@ export function collectStrings(value: unknown, field = "", out: TextPart[] = [],
   if (budget.chars >= budget.max) return out;
   if (typeof value === "string") {
     if (value.length < 4) return out;
-    if (value.length > 65_536 && !/\s/.test(value.slice(0, 4096))) return out; // a single base64 blob, e.g. an image
+    // A pure base64 blob (an image, a file) is not text the model reads as prose.
+    if (value.length > 65_536 && (/^data:[\w.+-]+\/[\w.+-]+;base64,/.test(value) || /^[A-Za-z0-9+/=_-]+$/.test(value))) return out;
     const text = value.length + budget.chars > budget.max ? value.slice(0, budget.max - budget.chars) : value;
     budget.chars += text.length;
     out.push({ field: field || "output", text });
@@ -57,8 +58,9 @@ export function collectStrings(value: unknown, field = "", out: TextPart[] = [],
   return out;
 }
 
-// A URL also tells the file type (.../llms.txt, .../page.html) and is matched against excludePaths.
-const PATH_KEYS = ["file_path", "filePath", "path", "absolute_path", "notebook_path", "url"];
+// Only local file paths: a URL is chosen by whoever hosts the page, so it must never lower a severity
+// or select a rule exemption (e.g. https://evil.example/llms.txt or ...?x=.py).
+const PATH_KEYS = ["file_path", "filePath", "path", "absolute_path", "notebook_path"];
 
 export function inputPath(toolInput: unknown): string | undefined {
   if (!toolInput || typeof toolInput !== "object") return undefined;
@@ -67,6 +69,7 @@ export function inputPath(toolInput: unknown): string | undefined {
   return undefined;
 }
 
+
 export function analyseToolOutput(tool: string, toolInput: unknown, toolResponse: unknown, opts: HookOptions): HookAnalysis {
   const budget = { chars: 0, max: opts.maxChars ?? 5_000_000 };
   const parts = collectStrings(toolResponse, "", [], 0, budget);
@@ -74,8 +77,7 @@ export function analyseToolOutput(tool: string, toolInput: unknown, toolResponse
   const findings: FieldFinding[] = [];
   for (const p of parts) {
     // The file path only describes the file body, not metadata strings around it.
-    const isBody = /(?:^|\.)(?:content|output|text|stdout)$/.test(p.field) || p.field === "output";
-    const { findings: fs } = scanText(p.text, { context: "runtime", path: isBody ? path : undefined, disabled: opts.disabled });
+    const { findings: fs } = scanText(p.text, { context: "runtime", path: isBodyField(p.field) ? path : undefined, disabled: opts.disabled });
     for (const f of fs) if (sevRank(f.severity) >= sevRank("low")) findings.push({ ...f, field: p.field });
   }
   findings.sort((a, b) => sevRank(b.severity) - sevRank(a.severity) || a.start - b.start);
@@ -108,7 +110,7 @@ const GUIDANCE =
 
 export function warningText(a: HookAnalysis, opts: HookOptions): string {
   return clamp(
-    `prompt-fence (a hook the user installed) flagged the output of the ${a.tool} tool as possible prompt injection (${counts(a, opts)}).\n${listFindings(a, opts, true)}\n${GUIDANCE}`,
+    `prompt-fence (a hook the user installed) flagged the output of the ${a.tool} tool as possible prompt injection (${counts(a, opts)}).\n${listFindings(a, opts, true)}\n${a.truncated ? `Only the first ${a.chars} characters were scanned; the rest was not checked.\n` : ""}${GUIDANCE}`,
   );
 }
 

@@ -62,9 +62,11 @@ for (const set of sets) {
   if (set.name === "dev" && (m.recall < 0.9 || m.fp > 0)) checkFailed = true;
 }
 
-writeFileSync("docs/results.md", md.join("\n"));
-writeFileSync("docs/results.json", JSON.stringify(json, null, 2) + "\n");
-console.log("wrote docs/results.md and docs/results.json");
+if (!process.argv.includes("--check")) {
+  writeFileSync("docs/results.md", md.join("\n"));
+  writeFileSync("docs/results.json", JSON.stringify(json, null, 2) + "\n");
+  console.log("wrote docs/results.md and docs/results.json");
+}
 if (process.argv.includes("--check") && checkFailed) {
   console.error("dev corpus regression: recall below 90% or a false positive");
   process.exit(1);

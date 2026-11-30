@@ -58,7 +58,7 @@ function runRegex(norm: Normalized, raw: string, res: RegExp[], notAfter?: RegEx
       if (notAfter && notAfter.test(norm.text.slice(Math.max(0, m.index - 100), m.index))) continue;
       const [s, e] = toRaw(norm, m.index, m.index + m[0].length, raw);
       if (!spans.some((x) => s < x.end && e > x.start)) spans.push({ start: s, end: e, capture: m[1], text: m[0] });
-      if (spans.length >= MAX_PER_RULE) return spans;
+      if (spans.length >= MAX_PER_RULE) return spans.sort((a, b) => a.start - b.start);
     }
   }
   return spans.sort((a, b) => a.start - b.start);

@@ -134,7 +134,7 @@ export function renderSarif(r: ReportInput, reg: Registry): string {
             locations: [
               {
                 physicalLocation: {
-                  artifactLocation: { uri: encodeURI((f.path ?? "stdin").replace(/\\/g, "/")), uriBaseId: "%SRCROOT%" },
+                  artifactLocation: { uri: (f.path ?? "stdin").replace(/\\/g, "/").split("/").map(encodeURIComponent).join("/"), uriBaseId: "%SRCROOT%" },
                   region: { startLine: f.line, startColumn: f.column },
                 },
               },

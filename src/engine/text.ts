@@ -96,7 +96,8 @@ export function foldConfusables(raw: string, cfg: UnicodeConfig): { text: string
  * HTML entities removed, compatibility forms folded with NFKC.
  */
 export function normalize(raw: string, cfg: UnicodeConfig): Normalized {
-  const fast = isAsciiOnly(raw) && !raw.includes("\x1b") && !/&(?:#|[a-zA-Z]{2,8};)/.test(raw);
+  // Long whitespace runs are collapsed (see below), so they also force the slow path.
+  const fast = isAsciiOnly(raw) && !raw.includes("\x1b") && !/&(?:#|[a-zA-Z]{2,8};)/.test(raw) && !/\s{4}/.test(raw);
   if (fast) return { text: raw, map: null };
   const out: string[] = [];
   const map: number[] = [];
@@ -111,6 +112,21 @@ export function normalize(raw: string, cfg: UnicodeConfig): Normalized {
   while (i < n) {
     const cp = raw.codePointAt(i)!;
     const width = cp > 0xffff ? 2 : 1;
+    if (cp === 0x20 || cp === 0x09 || cp === 0x0a || cp === 0x0d) {
+      // A run of 4+ whitespace characters becomes one (a newline if it holds one). Rules use \s+
+      // between words, and an unbounded run would make every such rule re-scan it.
+      let j = i;
+      let nl = false;
+      while (j < n && (raw[j] === " " || raw[j] === "\t" || raw[j] === "\n" || raw[j] === "\r")) {
+        if (raw[j] === "\n") nl = true;
+        j++;
+      }
+      if (j - i >= 4) {
+        push(nl ? "\n" : " ", i);
+        i = j;
+        continue;
+      }
+    }
     if (cp === 0x1b) {
       // ANSI escape: CSI ... final byte, OSC ... BEL/ST, or ESC + one char.
       let j = i + 1;
