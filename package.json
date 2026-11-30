@@ -1,0 +1,56 @@
+{
+  "name": "prompt-fence",
+  "version": "0.1.0",
+  "description": "Catch prompt injection and Unicode smuggling in what your agent reads, before it acts.",
+  "type": "module",
+  "bin": {
+    "prompt-fence": "dist/prompt-fence.mjs"
+  },
+  "files": [
+    "dist",
+    "rules",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "bun test",
+    "typecheck": "tsc --noEmit",
+    "build": "bun scripts/build.ts",
+    "compile": "bun build src/cli.ts --compile --minify --outfile prompt-fence",
+    "eval": "bun scripts/eval.ts",
+    "bench": "bun scripts/bench.ts",
+    "demo-svg": "bun scripts/render-demo.ts"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.3.0",
+    "typescript": "^5.9.3"
+  },
+  "keywords": [
+    "prompt-injection",
+    "ai-security",
+    "llm-security",
+    "ascii-smuggling",
+    "unicode",
+    "trojan-source",
+    "claude-code",
+    "gemini-cli",
+    "opencode",
+    "mcp",
+    "agent-skills",
+    "sarif",
+    "hooks"
+  ],
+  "author": "Vladyslav Tarasenko",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/vladtarrow/prompt-fence.git"
+  },
+  "homepage": "https://github.com/vladtarrow/prompt-fence#readme",
+  "bugs": {
+    "url": "https://github.com/vladtarrow/prompt-fence/issues"
+  }
+}

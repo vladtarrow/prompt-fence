@@ -1,0 +1,6 @@
+node_modules/
+/prompt-fence
+/prompt-fence.exe
+/release/
+*.sarif
+.DS_Store
