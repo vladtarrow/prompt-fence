@@ -39,8 +39,8 @@ jobs:
         run: |
           bun run build
           if ! git diff --quiet -- dist/; then
-            summary=$(git diff --stat -- dist/ | tail -1)
-            first=$(git diff -U0 -- dist/prompt-fence.mjs | grep -E '^[-+][^-+]' | head -6 | tr '\n' ' ' | cut -c1-600)
+            summary=$(git diff --stat -- dist/ | tail -1 || true)
+            first=$(git diff -U0 -- dist/ | grep -E '^(old mode|new mode|[-+][^-+])' | head -6 | tr '\n' ' ' | cut -c1-600 || true)
             echo "::warning title=dist differs on ${{ runner.os }}::${summary} ${first}"
           fi
           node dist/prompt-fence.mjs demo --no-color > /dev/null
