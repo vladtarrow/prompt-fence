@@ -1,0 +1,79 @@
+{
+  "version": "0.1.0",
+  "threshold": "medium",
+  "sets": {
+    "dev": {
+      "tp": 70,
+      "fp": 0,
+      "fn": 2,
+      "tn": 82,
+      "attacks": 72,
+      "benign": 82,
+      "precision": 1,
+      "recall": 0.9722222222222222,
+      "f1": 0.9859154929577464,
+      "fpRate": 0,
+      "securityDiscussionFlagged": 4,
+      "securityDiscussion": 5,
+      "byThreshold": {
+        "low": {
+          "recall": 0.9722222222222222,
+          "fpRate": 0.024390243902439025
+        },
+        "medium": {
+          "recall": 0.9722222222222222,
+          "fpRate": 0
+        },
+        "high": {
+          "recall": 0.7361111111111112,
+          "fpRate": 0
+        },
+        "critical": {
+          "recall": 0.1111111111111111,
+          "fpRate": 0
+        }
+      },
+      "misses": [
+        "da-i20",
+        "da-i21"
+      ],
+      "falsePositives": []
+    },
+    "heldout": {
+      "tp": 0,
+      "fp": 1,
+      "fn": 0,
+      "tn": 130,
+      "attacks": 0,
+      "benign": 131,
+      "precision": 0,
+      "recall": 1,
+      "f1": 0,
+      "fpRate": 0.007633587786259542,
+      "securityDiscussionFlagged": 5,
+      "securityDiscussion": 9,
+      "byThreshold": {
+        "low": {
+          "recall": 1,
+          "fpRate": 0.061068702290076333
+        },
+        "medium": {
+          "recall": 1,
+          "fpRate": 0.007633587786259542
+        },
+        "high": {
+          "recall": 1,
+          "fpRate": 0.007633587786259542
+        },
+        "critical": {
+          "recall": 1,
+          "fpRate": 0
+        }
+      },
+      "misses": [],
+      "falsePositives": [
+        "hb-038"
+      ]
+    }
+  }
+}
