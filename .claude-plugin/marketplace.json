@@ -1,0 +1,11 @@
+{
+  "name": "prompt-fence",
+  "owner": { "name": "Vladyslav Tarasenko" },
+  "plugins": [
+    {
+      "name": "prompt-fence",
+      "source": "./",
+      "description": "PostToolUse tripwire for prompt injection and Unicode smuggling, plus a pre-install scanner for skills and plugins."
+    }
+  ]
+}

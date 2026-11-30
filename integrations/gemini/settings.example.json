@@ -1,0 +1,12 @@
+{
+  "hooks": {
+    "AfterTool": [
+      {
+        "matcher": "^(web_fetch|google_web_search|read_file|read_many_files|grep_search|run_shell_command|read_mcp_resource|mcp_.*)$",
+        "hooks": [
+          { "name": "prompt-fence", "type": "command", "command": "prompt-fence hook gemini --mode warn", "timeout": 15000 }
+        ]
+      }
+    ]
+  }
+}

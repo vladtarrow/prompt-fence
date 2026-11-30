@@ -1,0 +1,9 @@
+{
+  "name": "prompt-fence",
+  "description": "Flags prompt injection and Unicode smuggling in tool output (WebFetch, Read, Bash, MCP) before the agent acts, and scans skills or plugins before you install them.",
+  "version": "0.1.0",
+  "author": { "name": "Vladyslav Tarasenko" },
+  "repository": "https://github.com/vladtarrow/prompt-fence",
+  "license": "MIT",
+  "keywords": ["security", "prompt-injection", "unicode", "hooks", "mcp", "skills"]
+}

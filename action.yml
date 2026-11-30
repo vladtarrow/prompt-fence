@@ -1,0 +1,30 @@
+name: prompt-fence scan
+description: Scan a skill, plugin or MCP server repo for prompt injection and Unicode smuggling, with SARIF output for code scanning.
+branding:
+  icon: shield
+  color: orange
+inputs:
+  path:
+    description: Folder or file to scan
+    default: "."
+  fail-on:
+    description: Fail the step at this severity or above (info, low, medium, high, critical, none)
+    default: high
+  sarif-file:
+    description: Where to write the SARIF report
+    default: prompt-fence.sarif
+outputs:
+  sarif-file:
+    description: Path of the SARIF report
+    value: ${{ inputs.sarif-file }}
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        PF_PATH: ${{ inputs.path }}
+        PF_SARIF: ${{ inputs.sarif-file }}
+        PF_FAIL_ON: ${{ inputs.fail-on }}
+      run: |
+        node "$GITHUB_ACTION_PATH/dist/prompt-fence.mjs" scan "$PF_PATH" --format sarif -o "$PF_SARIF" --fail-on none
+        node "$GITHUB_ACTION_PATH/dist/prompt-fence.mjs" scan "$PF_PATH" --fail-on "$PF_FAIL_ON"

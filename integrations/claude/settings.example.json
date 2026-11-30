@@ -1,0 +1,12 @@
+{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "^(WebFetch|WebSearch|Read|Grep|Bash|BashOutput|TaskOutput|mcp__.*)$",
+        "hooks": [
+          { "type": "command", "command": "prompt-fence hook claude --mode warn", "timeout": 15 }
+        ]
+      }
+    ]
+  }
+}
